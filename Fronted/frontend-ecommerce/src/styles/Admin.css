@@ -1,0 +1,230 @@
+.admin-container {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.admin-header {
+  margin-bottom: 10px;
+}
+
+.admin-title {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.admin-header p {
+  color: rgba(255,255,255,0.6);
+  font-size: 1rem;
+}
+
+.admin-alert {
+  padding: 15px 20px;
+  font-family: var(--font-gaming);
+  letter-spacing: 1px;
+}
+
+.admin-alert.success {
+  border-color: rgba(34, 197, 94, 0.4);
+  color: var(--gaming-green);
+}
+
+.admin-alert.error {
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #ef4444;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 30px;
+  align-items: flex-start;
+}
+
+.admin-form-section, .admin-data-section {
+  padding: 30px;
+}
+
+.admin-form-section h3, .admin-data-section h3 {
+  font-size: 1.2rem;
+  color: var(--gaming-purple);
+  margin-bottom: 25px;
+}
+
+.cyber-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.cyber-select, .cyber-textarea {
+  width: 100%;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--gaming-border);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 12px;
+  border-radius: 8px;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.cyber-select option {
+  background: var(--gaming-black);
+  color: #fff;
+}
+
+.cyber-select:focus, .cyber-textarea:focus {
+  border-color: var(--gaming-green);
+  box-shadow: var(--neon-glow-green);
+  background: rgba(0,0,0,0.5);
+}
+
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Categories specific */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.category-tag-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  padding: 12px 15px;
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+.category-tag-card:hover {
+  background: rgba(168, 85, 247, 0.1);
+  border-color: var(--gaming-purple);
+}
+
+.cat-name {
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* Tables */
+.table-responsive {
+  overflow-x: auto;
+}
+
+.cyber-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.cyber-table th {
+  font-family: var(--font-gaming);
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.5);
+  padding: 15px;
+  border-bottom: 1px solid var(--gaming-border);
+}
+
+.cyber-table td {
+  padding: 15px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.95rem;
+}
+
+.cyber-table tbody tr:hover {
+  background: rgba(255,255,255,0.02);
+}
+
+.cat-badge {
+  background: rgba(168, 85, 247, 0.15);
+  color: #d8b4fe;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.stock-badge {
+  background: rgba(34, 197, 94, 0.15);
+  color: #86efac;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.stock-badge.out {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+}
+
+.price-cell {
+  font-family: var(--font-gaming);
+  color: var(--gaming-green);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-icon {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--gaming-border);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-icon.edit:hover {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: var(--gaming-purple);
+  color: var(--gaming-purple);
+}
+
+.btn-icon.delete:hover, .btn-icon-delete:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.btn-icon-delete {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.3);
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all 0.3s;
+}
+
+@media (max-width: 1024px) {
+  .admin-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .form-row-2 { grid-template-columns: 1fr; }
+  .admin-form-section, .admin-data-section { padding: 20px; }
+}

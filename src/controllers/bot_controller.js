@@ -1,58 +1,66 @@
 import { GoogleGenAI } from "@google/genai";
 import pool from "../bd/connection.js";
 
-const ai = new GoogleGenAI({});
+// Inicializar el SDK de Gemini usando la variable de entorno
+const ai = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY
+});
 
 export const consultarBot = async (req, res) => {
-
     const { pregunta } = req.body;
+    
     if (!pregunta) {
-        return res.status(400).json({ error: "Hazme una pregunta" });
+        return res.status(400).json({ error: "Comando vacío." });
     }
 
     try {
-        const [row] = await pool.query('SELECT p.id, p.nombre,p.descripcion,p.precio,p.stock,c.nombre AS categoria FROM productos p INNER JOIN categorias c ON p.categoria_id = c.id'
-        );
-        //Convertir los productos a un formato legible para el bot
-        const catalagoTexto = row.map(p => `Producto: ${p.nombre}, 
-            Descripcion: ${p.descripcion}, 
-            Precio: ${p.precio}, 
-            Stock: ${p.stock}, 
-            Categoria: ${p.categoria}`).join("\n");
+        // Verificar que la API Key está configurada (solo para debugging interno)
+        if (!process.env.GEMINI_API_KEY) {
+            console.error("ERROR: GEMINI_API_KEY no está configurada en las variables de entorno.");
+            return res.status(500).json({ error: "El núcleo de IA no tiene clave de acceso configurada." });
+        }
 
+        // OPTIMIZACIÓN: Solo traemos campos esenciales y limitamos la cantidad para no saturar el prompt
+        const [row] = await pool.query(
+            'SELECT p.nombre, p.precio, p.stock, c.nombre AS categoria FROM productos p INNER JOIN categorias c ON p.categoria_id = c.id LIMIT 30'
+        );
+        
+        // Formato más compacto para ahorrar tokens y acelerar la respuesta
+        const catalagoTexto = row.map(p => `[${p.categoria}] ${p.nombre} - $${p.precio} (Stock: ${p.stock})`).join("\n");
 
         const prompt = `
-        Eres el asistente virtual de nuestra Tienda E-commerce de tecnologia de Ecuador.
-        Reglas:
-        1. "Eres amable,cordial con los usuarios, ademas se breve y habla español"
-        2.Envios:"Enviamos a todo el pais por ServiEntrega ($5 adicionales)"
-        3.Pagos: "Aceptamos transferencias del banco pichincha,produbanco,pacifico son los unicos que aceptamos y tarjetas de credito"
-        4.Si te preguntan algo fuera de la tienda,responde que solo ayudas con compras
+Eres el asistente de SOY ELOY GAMING, tienda premium de juegos digitales.
+Reglas estrictas:
+1. Sé muy breve, cordial, con tono gamer y en español.
+2. Envíos: Entrega digital instantánea al correo.
+3. Pagos: Transferencias (Pichincha, Produbanco, Pacífico) y tarjetas de crédito.
+4. Si la pregunta no es sobre la tienda o los productos, responde que solo asistes con el catálogo.
 
-        INVENTARIO DE PRODUCTOS:
-        ${catalagoTexto}
+CATÁLOGO ACTUAL (Solo usa esto como referencia):
+${catalagoTexto}
 
-        Reglas sobre el inventario:
-        1. Si te preguntan por un producto, responde con su descripcion, precio y stock
-        2. Si el producto no esta en el inventario, responde que no lo tenemos disponible
-        3. Si te preguntan por categorias, responde con los productos de esa categoria
-        4. Si te preguntan por precios, responde con el precio del producto
-        5. Si te preguntan por stock, responde con el stock del producto
-        6.Si te preguntan por stock y es igual a 0, responde que el producto esta agotado
+Pregunta del usuario: ${pregunta}`;
 
-        Pregunta del cliente: ${pregunta}`;
         const response = await ai.models.generateContent({
-            model: "gemini-3.1-flash-lite",
+            model: "gemini-1.5-flash", // Usamos el modelo más rápido y optimizado para texto
             contents: prompt,
+            config: {
+                maxOutputTokens: 150, // Limitamos el texto de salida para que responda súper rápido
+                temperature: 0.5
+            }
         });
 
-        res.json({ respuesta: response.text })
-
-
+        res.json({ respuesta: response.text });
 
     } catch (error) {
-        console.log("Error en el bot", error);
+        console.error("Error en el bot:", error);
+        
+        // Mensaje de error detallado si es un problema con la API de Google
+        if (error.message && error.message.includes('API key')) {
+            res.status(500).json({ error: "Error de configuración: Clave de IA inválida." });
+        } else {
+            res.status(500).json({ error: "Error de conexión con el núcleo de IA." });
+        }
     }
-
-}
+};
 
